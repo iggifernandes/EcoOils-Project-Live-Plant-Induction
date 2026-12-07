@@ -71,6 +71,28 @@ canvas#badge{width:100%;max-width:340px;border-radius:14px;box-shadow:0 10px 30p
 .pic span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#777;padding:6px 10px;border-top:1px solid #eee}
 @media (prefers-reduced-motion:reduce){.pic,.pic img{transition:none;opacity:1;transform:none}}
 </style>
+<style>
+.hxban{background:#DD1D21;color:#fff;font-weight:600;padding:14px 16px;border-radius:10px;margin:12px 0;animation:hxpulse 2.4s ease-in-out infinite}
+@keyframes hxpulse{0%,100%{box-shadow:0 0 0 0 rgba(221,29,33,.45)}50%{box-shadow:0 0 0 10px rgba(221,29,33,0)}}
+.hxh{font-weight:600;font-size:17px;margin:22px 0 8px}.hxred{color:#DD1D21}
+.hxrow{background:#fff7d6;border-left:5px solid #FBCE07;padding:10px 14px;border-radius:8px;margin:8px 0}
+.hxstep{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #DD1D21;border-radius:10px;padding:10px 12px;margin:8px 0;opacity:0;animation:hxin .6s ease forwards}
+.hxstep b{background:#DD1D21;color:#fff;border-radius:50%;min-width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+@keyframes hxin{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+.hxrole{background:#111;color:#FBCE07;font-weight:600;font-size:18px;text-align:center;padding:18px;border-radius:10px;margin:18px 0}
+.hxq{margin:12px 0;padding:12px;border:1px solid #e3e3e3;border-radius:10px;background:#fff}
+.hxok{outline:3px solid var(--green)!important}.hxno{outline:3px solid #c8102e!important;animation:hxshake .4s}
+@keyframes hxshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hxsvg{display:block;width:100%;height:auto}
+.hxcloud{animation:hxdrift 7s ease-in infinite;opacity:0}.hxcloud.c2{animation-delay:1.2s}.hxcloud.c3{animation-delay:2.4s}
+@keyframes hxdrift{0%{opacity:0;transform:translateX(0) scaleX(.8)}15%{opacity:1}70%{opacity:.9;transform:translateX(230px) scaleX(1.3)}100%{opacity:0;transform:translateX(250px) scaleX(1.4)}}
+.hxdrip{animation:hxdrop 1.4s ease-in infinite}@keyframes hxdrop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(20px);opacity:0}}
+.hxfill{opacity:0;animation:hxfill 7s ease-in-out infinite}@keyframes hxfill{0%,40%{opacity:0}65%,88%{opacity:.7}100%{opacity:0}}
+.hxspark{opacity:0;animation:hxspark 7s linear infinite;transform-origin:520px 150px}
+@keyframes hxspark{0%,72%{opacity:0}76%{opacity:1}80%{opacity:0}84%{opacity:1}88%,100%{opacity:0}}
+.hxfire{opacity:0;animation:hxfire 7s linear infinite}@keyframes hxfire{0%,86%{opacity:0;transform:translate(410px,190px) scale(.3)}92%{opacity:1;transform:translate(410px,190px) scale(1.2)}100%{opacity:0;transform:translate(410px,190px) scale(1.4)}}
+@media (prefers-reduced-motion:reduce){.hxban,.hxcloud,.hxdrip,.hxfill,.hxspark,.hxfire,.hxstep{animation:none;opacity:1}.hxcloud,.hxfire,.hxspark{opacity:.8}}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="topbar-inner">
@@ -90,7 +112,7 @@ canvas#badge{width:100%;max-width:340px;border-radius:14px;box-shadow:0 10px 30p
 
 <script>
 /* ===== CONFIG ===== */
-const APP_VERSION = "v1.2.0";
+const APP_VERSION = "v1.3.0";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyi34G5I3Dn9LKQBbaseAvqOWKwVvcfD1lSY9IUaNEg05u7iUl2uaeyLAeigGmqPQSzFw/exec";            // paste the deployed Apps Script web-app URL here (see Code.gs)
 const REVIEW_APPROVED = false;         // set true after the Planner and the HSSE Specialist both sign off
 const PASS_PCT = 80, QUESTIONS_PER_ATTEMPT = 15, MAX_ATTEMPTS = 2, MIN_READ_SECONDS = 40;
@@ -108,7 +130,7 @@ const UI = {
  en:{title:"Live Plant Safe Entry", sub:"Induction and assessment for working in the live plant · Sei Mangkei",
   draft:"DRAFT — pending review by the Planner and the HSSE Specialist. Do not issue badges from this version until approved.",
   start:"Start induction", next:"Continue", back:"Back", finish:"Go to assessment", step:(a,b)=>`Step ${a} of ${b}`,
-  welcomeH:"Welcome", welcomeP:"This induction covers everything you must know before you enter and work in the live plant. It takes about 30 minutes: 9 short modules, then a short assessment. Each module can be read or listened to. At the end, workers who pass receive a Live Plant badge.",
+  welcomeH:"Welcome", welcomeP:"This induction covers everything you must know before you enter and work in the live plant. It takes about 30 minutes: 10 short modules, then a short assessment. Each module can be read or listened to. At the end, workers who pass receive a Live Plant badge.",
   how:["9 modules (about 18 minutes)","Assessment: 15 questions, pass mark 80% (12 of 15)","Passing gives you the LIVE PLANT INDUCTION COMPLETED badge","Find a quiet place, put your phone aside, and give it your full attention"],
   detailsH:"Your details", detailsP:"Enter your details exactly as shown on your ID.", name:"Full name", company:"Company", companyOther:"Company name", pick:"Select…", other:"Other",
   id4:"Last 4 characters of your ID (KTP / SIM)", phone:"Phone number", code:"Code", otherCode:"Country code", otherNote:"An 'Other' code must be confirmed by the HSSE officer.",
@@ -123,13 +145,13 @@ const UI = {
   verifyH:"Badge check", verified:"VALID — Live Plant induction completed", notFound:"Badge not found in the register.", checking:"Checking…",
   reviewH:"Review and sign-off", reviewP:"The Planner and the HSSE Specialist each review this induction before it is released. Read all modules and questions (no timers in review mode), then sign off below.",
   rvRole:"Your role", rvPlanner:"Planner", rvHsse:"HSSE Specialist", rvName:"Your name", rvDecision:"Decision", rvOk:"Approved", rvCom:"Approved with comments", rvChg:"Changes required", rvComments:"Comments",
-  rvConfirm:"I have reviewed all 9 modules and the 25 assessment questions.", rvSend:"Submit sign-off", rvDone:"Sign-off recorded. Thank you.",
+  rvConfirm:"I have reviewed all 10 modules and the 25 assessment questions.", rvSend:"Submit sign-off", rvDone:"Sign-off recorded. Thank you.",
   rvPlannerList:["Total time fits the 30-minute release window","Module order suits crew release and shift planning","Retake rule and lock-out suit scheduling","Who issues the badge at the gate, and how it is checked"],
   rvHsseList:["Golden Rules, Life Saving Rules and permit steps match site standards","Hexane 30 ppm action level, 1.8 m height rule, muster points are correct","Emergency contact numbers and clinic / hospital names (to be added)","Question bank answers are correct (25 questions)"]},
  id:{title:"Live Plant Safe Entry", sub:"Induksi dan asesmen untuk bekerja di pabrik yang beroperasi · Sei Mangkei",
   draft:"DRAFT — menunggu tinjauan Planner dan Spesialis HSSE. Jangan menerbitkan badge dari versi ini sebelum disetujui.",
   start:"Mulai induksi", next:"Lanjut", back:"Kembali", finish:"Ke asesmen", step:(a,b)=>`Langkah ${a} dari ${b}`,
-  welcomeH:"Selamat datang", welcomeP:"Induksi ini mencakup semua yang harus Anda ketahui sebelum masuk dan bekerja di pabrik yang beroperasi. Durasinya sekitar 30 menit: 9 modul singkat, lalu asesmen singkat. Setiap modul dapat dibaca atau didengarkan. Di akhir, pekerja yang lulus menerima badge Live Plant.",
+  welcomeH:"Selamat datang", welcomeP:"Induksi ini mencakup semua yang harus Anda ketahui sebelum masuk dan bekerja di pabrik yang beroperasi. Durasinya sekitar 30 menit: 10 modul singkat, lalu asesmen singkat. Setiap modul dapat dibaca atau didengarkan. Di akhir, pekerja yang lulus menerima badge Live Plant.",
   how:["9 modul (sekitar 18 menit)","Asesmen: 15 soal, nilai lulus 80% (12 dari 15)","Lulus memberi Anda badge LIVE PLANT INDUCTION COMPLETED","Cari tempat tenang, singkirkan ponsel, dan beri perhatian penuh"],
   detailsH:"Data Anda", detailsP:"Isi data Anda persis seperti pada ID Anda.", name:"Nama lengkap", company:"Perusahaan", companyOther:"Nama perusahaan", pick:"Pilih…", other:"Lainnya",
   id4:"4 karakter terakhir ID Anda (KTP / SIM)", phone:"Nomor telepon", code:"Kode", otherCode:"Kode negara", otherNote:"Kode 'Lainnya' harus dikonfirmasi oleh petugas HSSE.",
@@ -144,7 +166,7 @@ const UI = {
   verifyH:"Pemeriksaan badge", verified:"SAH — induksi Live Plant selesai", notFound:"Badge tidak ditemukan di register.", checking:"Memeriksa…",
   reviewH:"Tinjauan dan persetujuan", reviewP:"Planner dan Spesialis HSSE masing-masing meninjau induksi ini sebelum dirilis. Baca semua modul dan soal (tanpa timer pada mode tinjauan), lalu tanda tangani di bawah.",
   rvRole:"Peran Anda", rvPlanner:"Planner", rvHsse:"Spesialis HSSE", rvName:"Nama Anda", rvDecision:"Keputusan", rvOk:"Disetujui", rvCom:"Disetujui dengan catatan", rvChg:"Perlu perubahan", rvComments:"Catatan",
-  rvConfirm:"Saya telah meninjau semua 9 modul dan 25 soal asesmen.", rvSend:"Kirim persetujuan", rvDone:"Persetujuan tercatat. Terima kasih.",
+  rvConfirm:"Saya telah meninjau semua 10 modul dan 25 soal asesmen.", rvSend:"Kirim persetujuan", rvDone:"Persetujuan tercatat. Terima kasih.",
   rvPlannerList:["Total waktu sesuai jendela pelepasan 30 menit","Urutan modul sesuai pelepasan kru dan perencanaan shift","Aturan ulang dan penguncian sesuai penjadwalan","Siapa yang menerbitkan badge di gerbang, dan cara pemeriksaannya"],
   rvHsseList:["Aturan Emas, Aturan Penyelamat Jiwa, dan langkah izin sesuai standar lokasi","Batas tindakan heksana 30 ppm, aturan ketinggian 1,8 m, titik kumpul sudah benar","Nomor kontak darurat dan nama klinik / rumah sakit (akan ditambahkan)","Jawaban bank soal sudah benar (25 soal)"]}
 };
@@ -212,6 +234,38 @@ function renderDetails(h){const l=L(),d=state.d;
     state.screen='mod';state.mod=0;render()};}
 function syncDetails(){const d=state.d;d.name=$('fName').value.trim();d.company=$('fComp').value;d.companyOther=$('fCompO').value.trim();d.id4=$('fId').value.trim().toUpperCase();d.code=$('fCode').value;d.codeOther=$('fCodeO').value.trim();d.phone=$('fPhone').value.replace(/[^\d]/g,'');d.consent=$('fCons').checked}
 function loadPhoto(f){syncDetails();const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=480,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);state.d.photo=c.toDataURL('image/jpeg',.72);renderDetails($('cardHost'))};im.src=r.result};r.readAsDataURL(f)}
+const HX={"en": {"t": "Hexane: one spark, many lives", "ban": "Hexane vapour can ignite rapidly. Treat alarms, gas test results and ignition controls as critical.", "why": "A hexane fire or explosion could cause multiple fatalities and major damage to the plant. Every person on site has a role in preventing it.", "what": "Hexane is the solvent used in our extraction process. It evaporates easily. Its vapour is heavier than air, so it travels along the ground and settles in drains, pits, trenches and low areas. It needs only a small spark to ignite.", "cap": "Watch: invisible vapour creeps along the ground into the low area, far from the leak, until it meets a spark.", "ch": "Critical controls", "ctl": ["Vehicles entering controlled areas need approved inspection and a spark arrestor where specified.", "Mobile phones and lighters must be secured as the site access controls require.", "During hexane loading, unloading or open-system activities, follow the site restrictions on hot work and other high-risk work."], "h30": "If hexane is detected at or above 30 ppm (site action level)", "st": ["Stop vehicle movement and switch off engines.", "Stop all hot work.", "Inform your supervisor and Security, and follow the emergency instructions.", "Restart only after conditions are verified safe and formal authorization is given."], "role": "Smell solvent? Hear a gas alarm? See a leak? Do not wait for someone else. Stop. Move away to a safe location. Raise the alarm.", "chk": "Check yourself", "gate": "Answer both scenarios correctly to continue.", "ok": "Correct.", "no": "Not safe. Think again.", "q": [{"q": "You smell solvent near a trench. A colleague says it is probably nothing and keeps welding. What do you do?", "o": ["Keep working, it is probably nothing", "Stop, move away to a safe location and raise the alarm", "Walk closer to find where the smell comes from"], "c": 1, "f": "Right. Do not wait for someone else to act."}, {"q": "You are driving a truck in a controlled area and the detector reads 35 ppm. What is the first action?", "o": ["Drive out quickly", "Stop the vehicle and switch off the engine", "Park it but leave the engine running"], "c": 1, "f": "Yes. At 30 ppm or above: stop vehicle movement and switch off engines, stop hot work, inform your supervisor and Security."}], "key": "Stop. Move away. Raise the alarm.", "tag": "Illustration", "pic": "Induction slide"}, "id": {"t": "Heksana: satu percikan, banyak nyawa", "ban": "Uap heksana dapat menyala dengan cepat. Perlakukan alarm, hasil uji gas, dan pengendalian sumber api sebagai hal kritis.", "why": "Kebakaran atau ledakan heksana dapat menyebabkan banyak korban jiwa dan kerusakan besar pada pabrik. Setiap orang di lokasi berperan mencegahnya.", "what": "Heksana adalah pelarut yang digunakan dalam proses ekstraksi kami. Mudah menguap. Uapnya lebih berat dari udara, sehingga merambat di sepanjang tanah dan mengendap di saluran, lubang, parit, dan area rendah. Hanya perlu percikan kecil untuk menyulutnya.", "cap": "Perhatikan: uap yang tak terlihat merambat di tanah menuju area rendah, jauh dari sumber bocor, hingga bertemu percikan api.", "ch": "Pengendalian kritis", "ctl": ["Kendaraan yang masuk area terkendali harus lolos inspeksi yang disetujui dan memakai penahan percikan (spark arrestor) bila dipersyaratkan.", "Ponsel dan pemantik harus diamankan sesuai kontrol akses lokasi.", "Saat pemuatan, pembongkaran, atau kegiatan sistem terbuka heksana, ikuti pembatasan lokasi untuk pekerjaan panas dan pekerjaan berisiko tinggi lainnya."], "h30": "Jika heksana terdeteksi pada atau di atas 30 ppm (tingkat tindakan lokasi)", "st": ["Hentikan pergerakan kendaraan dan matikan mesin.", "Hentikan semua pekerjaan panas.", "Beri tahu supervisor dan Security, lalu ikuti instruksi darurat.", "Mulai kembali hanya setelah kondisi diverifikasi aman dan ada otorisasi resmi."], "role": "Mencium bau pelarut? Mendengar alarm gas? Melihat kebocoran? Jangan menunggu orang lain. Berhenti. Menjauh ke tempat aman. Bunyikan alarm.", "chk": "Uji diri Anda", "gate": "Jawab kedua skenario dengan benar untuk melanjutkan.", "ok": "Benar.", "no": "Tidak aman. Pikirkan lagi.", "q": [{"q": "Anda mencium bau pelarut di dekat parit. Rekan Anda bilang mungkin tidak apa-apa dan terus mengelas. Apa yang Anda lakukan?", "o": ["Terus bekerja, mungkin tidak apa-apa", "Berhenti, menjauh ke tempat aman, dan bunyikan alarm", "Mendekat untuk mencari asal baunya"], "c": 1, "f": "Benar. Jangan menunggu orang lain bertindak."}, {"q": "Anda mengemudikan truk di area terkendali dan detektor menunjukkan 35 ppm. Apa tindakan pertama?", "o": ["Cepat keluar dengan berkendara", "Hentikan kendaraan dan matikan mesin", "Parkir tetapi biarkan mesin menyala"], "c": 1, "f": "Ya. Pada 30 ppm atau lebih: hentikan kendaraan dan matikan mesin, hentikan pekerjaan panas, beri tahu supervisor dan Security."}], "key": "Berhenti. Menjauh. Bunyikan alarm.", "tag": "Ilustrasi", "pic": "Slide induksi"}};
+const HEXMOD={"mid": "mh", "special": true, "en": {"title": "Hexane: one spark, many lives", "paras": [], "key": "Stop. Move away. Raise the alarm."}, "id": {"title": "Heksana: satu percikan, banyak nyawa", "paras": [], "key": "Berhenti. Menjauh. Bunyikan alarm."}};
+MODS.splice(6,0,HEXMOD);
+state.hex={0:false,1:false};
+function hexAns(q,k,btn){const H=HX[lang],Q=H.q[q],box=btn.parentNode,fb=box.querySelector('.hxfb');
+ if(k===Q.c){state.hex[q]=true;box.querySelectorAll('button').forEach(b=>b.disabled=true);btn.classList.add('hxok');fb.style.color='var(--green-dark)';fb.textContent=H.ok+' '+Q.f;}
+ else{btn.classList.add('hxno');fb.style.color='#c8102e';fb.textContent=H.no;setTimeout(()=>btn.classList.remove('hxno'),600)}
+ const g=$('hxgate');if(g)g.style.display=(state.hex[0]&&state.hex[1])?'none':'block';
+ const nx=$('nx');if(nx&&state.hex[0]&&state.hex[1]&&!window.hexTimerOn)nx.disabled=false;}
+function hexHtml(){const H=HX[lang];
+ const svg=`<svg class="hxsvg" viewBox="0 0 600 230" role="img" aria-label="${esc(H.cap)}">
+ <rect width="600" height="230" fill="#f6f6f6"/><rect x="0" y="170" width="380" height="60" fill="#cfcfcf"/><rect x="450" y="170" width="150" height="60" fill="#cfcfcf"/><rect x="380" y="190" width="70" height="40" fill="#8f8f8f"/>
+ <rect x="40" y="90" width="80" height="80" rx="10" fill="#8aa0b4"/><rect x="40" y="90" width="80" height="14" rx="7" fill="#6f879c"/><circle cx="130" cy="150" r="3.5" fill="#d8b400" class="hxdrip"/>
+ <g class="hxcloud"><ellipse cx="150" cy="158" rx="22" ry="10" fill="#e0a800" opacity=".55"/><ellipse cx="180" cy="162" rx="30" ry="8" fill="#e0a800" opacity=".45"/></g>
+ <g class="hxcloud c2"><ellipse cx="150" cy="160" rx="26" ry="8" fill="#e0a800" opacity=".5"/></g>
+ <g class="hxcloud c3"><ellipse cx="150" cy="162" rx="30" ry="7" fill="#e0a800" opacity=".4"/></g>
+ <rect x="380" y="190" width="70" height="40" fill="#e0a800" class="hxfill"/>
+ <g class="hxspark" transform="translate(520 150)"><path d="M0-22 L6-6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6-6Z" fill="#FBCE07" stroke="#DD1D21" stroke-width="2"/></g>
+ <g class="hxfire" transform="translate(410 190)"><path d="M0 0 C-30 -10 -18 -50 0 -80 C6 -55 32 -40 22 -10 C16 0 6 4 0 0Z" fill="#DD1D21"/><path d="M0 0 C-14 -6 -8 -28 2 -42 C8 -26 18 -18 12 -6Z" fill="#FBCE07"/></g>
+ <text x="40" y="82" font-size="13" fill="#555">HEXANE</text><text x="388" y="212" font-size="11" fill="#fff" opacity=".9"></text></svg>`;
+ const hc=H.ctl.map(x=>`<div class="hxrow">${esc(x)}</div>`).join('');
+ const st=H.st.map((x,k)=>`<div class="hxstep" style="animation-delay:${k*.35}s"><b>${k+1}</b><span>${esc(x)}</span></div>`).join('');
+ const qs=H.q.map((Q,qi)=>`<div class="hxq"><div style="font-weight:600;margin-bottom:8px">${esc(Q.q)}</div>${Q.o.map((o,k)=>`<button class="opt" onclick="hexAns(${qi},${k},this)">${esc(o)}</button>`).join('')}<div class="hxfb" style="margin-top:8px;font-size:14px"></div></div>`).join('');
+ const lb=(lang==='id'?'Slide induksi':'Induction slide');
+ return `<div class="eyebrow">${MODS.findIndex(m=>m.mid==='mh')+1} / ${MODS.length}</div><h2>${esc(H.t)}</h2>
+ <div class="hxban">${esc(H.ban)}</div><p><b>${esc(H.why)}</b></p>${picHtml(24,lb)}
+ <p>${esc(H.what)}</p><div class="pic in" style="cursor:default">${svg}<span>${esc(H.cap)} · ${H.tag}</span></div>
+ <h3 class="hxh">${esc(H.ch)}</h3>${hc}
+ <h3 class="hxh hxred">${esc(H.h30)}</h3>${st}
+ <div class="hxrole">${esc(H.role)}</div>
+ <h3 class="hxh">${esc(H.chk)}</h3>${qs}<div id="hxgate" class="flag" style="display:${(state.hex[0]&&state.hex[1])||REVIEW||SKIM?'none':'block'}">${esc(H.gate)}</div>
+ <div class="key">${esc(H.key)}</div>`}
 function peek(src){$('peekImg').src=src;$('peek').classList.add('show')}
 $('peek').onclick=()=>$('peek').classList.remove('show');
 
@@ -219,13 +273,13 @@ const MODIMG={m1:[0,1,2,3,4],m2:[5,6,7,8,9],m3:[10,11,12,13],m4:[14,15,16],m5:[1
 function picHtml(n,cap){const f='img/s'+String(n).padStart(2,'0')+'.jpg';return `<div class="pic" onclick="peek('${f}')"><img loading="lazy" src="${f}" alt=""><span>${cap}</span></div>`}
 let picObs=null;function revealPics(){if(!('IntersectionObserver' in window)){document.querySelectorAll('.pic').forEach(e=>e.classList.add('in'));return}
  if(picObs)picObs.disconnect();picObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');picObs.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.pic:not(.in)').forEach(e=>picObs.observe(e))}
-function modHtml(i,withListen){setTimeout(revealPics,50);const m=MODS[i][lang],l=L();
+function modHtml(i,withListen){setTimeout(revealPics,50);if(MODS[i].special)return (withListen?`<div class="listen"><span class="pill">${L().listen}</span><audio controls preload="none" src="audio/mh_${lang}.mp3" onerror="this.parentNode.style.display='none'"></audio></div>`:'')+hexHtml();const m=MODS[i][lang],l=L();
   const au=withListen?`<div class="listen"><span class="pill">${l.listen}</span><audio controls preload="none" src="audio/${MODS[i].mid}_${lang}.mp3" onplay="this.playbackRate=window.lpRate||1" onerror="this.parentNode.style.display='none'"></audio><select onchange="window.lpRate=+this.value;var a=this.parentNode.querySelector('audio');a.playbackRate=window.lpRate" style="width:auto;padding:6px 8px;font-size:13px"><option value="1">1×</option><option value="1.15" ${window.lpRate==1.15?'selected':''}>1.15×</option><option value="1.3" ${window.lpRate==1.3?'selected':''}>1.3×</option></select></div>`:'';
   return `<div class="eyebrow">${i+1} / ${MODS.length}</div><h2>${esc(m.title)}</h2>${au}${(()=>{const im=MODIMG[MODS[i].mid]||[],P=m.paras;let o='';P.forEach((p,k)=>{o+=`<p>${esc(p)}</p>`;const j=im.length?Math.floor((k+1)*im.length/P.length)-1:-1;const prev=k?Math.floor(k*im.length/P.length)-1:-1;for(let x=prev+1;x<=j;x++)o+=picHtml(im[x],(lang==='id'?'Slide induksi':'Induction slide')+' · '+(i+1)+'.'+(x+1))});for(let x=0;x<im.length;x++)if(!o.includes('img/s'+String(im[x]).padStart(2,'0')))o+=picHtml(im[x],'');return o})()}<div class="key">${esc(m.key)}</div>`}
 function renderMod(h){const l=L(),i=state.mod,last=i===MODS.length-1;
   h.innerHTML=`<div class="panel">${modHtml(i,true)}</div><div class="foot"><button class="btn btn-ghost" id="bk">${l.back}</button><span class="spacer"></span><span class="timer" id="tm"></span><button class="btn btn-primary" id="nx">${last?l.finish:l.next}</button></div>`;
   let left=(REVIEW?0:MIN_READ_SECONDS); const nx=$('nx'),tm=$('tm');
-  const tick=()=>{if(left>0){nx.disabled=true;tm.textContent=l.wait(left);left--}else{nx.disabled=false;tm.textContent='';clearInterval(timerId)}};tick(); timerId=setInterval(tick,1000);
+  window.hexTimerOn=true;const gated=()=>MODS[i].special&&!REVIEW&&!SKIM&&!(state.hex[0]&&state.hex[1]);const tick=()=>{if(left>0){nx.disabled=true;tm.textContent=l.wait(left);left--}else{window.hexTimerOn=false;nx.disabled=gated();tm.textContent='';clearInterval(timerId)}};tick(); timerId=setInterval(tick,1000);
   $('bk').onclick=()=>{if(i===0)state.screen='details';else state.mod--;render()};
   nx.onclick=()=>{if(last){state.screen='qintro'}else state.mod++;render()};}
 
