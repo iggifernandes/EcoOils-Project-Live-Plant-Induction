@@ -84,7 +84,7 @@ canvas#badge{width:100%;max-width:340px;border-radius:14px;box-shadow:0 10px 30p
 
 <script>
 /* ===== CONFIG ===== */
-const APP_VERSION = "v1.0.1";
+const APP_VERSION = "v1.1.0";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyi34G5I3Dn9LKQBbaseAvqOWKwVvcfD1lSY9IUaNEg05u7iUl2uaeyLAeigGmqPQSzFw/exec";            // paste the deployed Apps Script web-app URL here (see Code.gs)
 const REVIEW_APPROVED = false;         // set true after the Planner and the HSSE Specialist both sign off
 const PASS_PCT = 80, QUESTIONS_PER_ATTEMPT = 15, MAX_ATTEMPTS = 2, MIN_READ_SECONDS = 40;
@@ -146,6 +146,7 @@ let lang = (localStorage.getItem('lp_lang')||((navigator.language||'').startsWit
 const L = ()=>UI[lang];
 const qs = new URLSearchParams(location.search);
 const REVIEW = qs.get('review')==='1';
+let SKIM = qs.get('skim')==='1';
 const state = {screen: 'welcome', mod:0, d:{name:'',company:'',companyOther:'',id4:'',code:'+62',codeOther:'',phone:'',photo:'',consent:false}, qset:[], qi:0, ans:{}, result:null, attempts:0, badge:null};
 const $ = id=>document.getElementById(id);
 const esc = s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -169,13 +170,15 @@ function render(){
   clearInterval(timerId); progress();
   const s=state.screen, host=$('cardHost');
   if(qs.get('v') && qs.get('c')) return renderVerify(host);
+  if(SKIM) return renderSkim(host);
   if(REVIEW && s==='welcome') return renderReview(host);
   ({welcome:renderWelcome,details:renderDetails,mod:renderMod,qintro:renderQIntro,q:renderQ,result:renderResult,badge:renderBadge}[s])(host);
   document.querySelector('.panel')&&(document.querySelector('.panel').scrollTop=0);
 }
 function renderWelcome(h){const l=L();
   h.innerHTML=`<div class="panel"><div class="eyebrow">${esc(l.sub)}</div><h2>${l.welcomeH}</h2><p>${esc(l.welcomeP)}</p>${l.how.map(x=>`<div class="key" style="font-weight:400">${esc(x)}</div>`).join('')}</div><div class="foot"><span class="spacer"></span><button class="btn btn-primary" id="go">${l.start}</button></div>`;
-  $('go').onclick=()=>{state.screen='details';render()};}
+  $('go').onclick=()=>{state.screen='details';render()};
+  const sk=document.createElement('button');sk.className='btn btn-ghost';sk.textContent=lang==='id'?'Lihat sekilas (tanpa data)':'Skim without entering details';sk.onclick=()=>{SKIM=true;render()};h.querySelector('.foot').prepend(sk);}
 function renderDetails(h){const l=L(),d=state.d;
   h.innerHTML=`<div class="panel"><div class="eyebrow">${l.step(1,2+MODS.length)}</div><h2>${l.detailsH}</h2><p>${l.detailsP}</p>
   <label class="f">${l.name} <span class="req">*</span></label><input type="text" id="fName" value="${esc(d.name)}" autocomplete="name">
@@ -281,6 +284,14 @@ function renderVerify(h){const l=L();h.innerHTML=`<div class="panel"><div class=
   fetch(APPS_SCRIPT_URL+'?action=verify&v='+encodeURIComponent(qs.get('v'))+'&c='+encodeURIComponent(qs.get('c'))).then(r=>r.json()).then(j=>{
     $('vr').innerHTML=j&&j.ok?`<h2 style="color:var(--green-dark)">${l.verified}</h2><p><b>${esc(j.name)}</b><br>${esc(j.company)}<br>${esc(j.date)}<br>${esc(qs.get('v'))}</p>`:`<span class="err">${l.notFound}</span>`}).catch(()=>{$('vr').textContent=l.notFound})}
 
+/* ===== skim mode (?skim=1 or the Skim button): read everything, no details, no timers, nothing recorded ===== */
+function renderSkim(h){const id=lang==='id';
+  const qh=QBANK.map((q,n)=>`<div class="flag" style="margin:10px 0"><b>${n+1}. ${esc(q[lang])}</b><br>${q.o.map((o,k)=>(k===q.c?'<span style="color:var(--green-dark);font-weight:600">✔ ':'• <span>')+esc(o[lang==="id"?1:0])+'</span>').join('<br>')}</div>`).join('');
+  h.innerHTML=`<div class="panel"><div class="eyebrow">${id?'Mode lihat sekilas':'Skim mode'}</div><h2>${id?'Semua modul dan soal':'All modules and questions'}</h2><p>${id?'Tidak ada data yang dimasukkan atau disimpan. Lencana tidak diterbitkan dari mode ini.':'Nothing is entered or recorded. No badge is issued from this mode.'}</p>
+  ${MODS.map((_,i)=>`<div style="border-top:1px solid #ddd;margin-top:22px;padding-top:6px">${modHtml(i,true)}</div>`).join('')}
+  <div style="border-top:1px solid #ddd;margin-top:26px;padding-top:6px"><h2>${id?'Bank soal (jawaban benar ditandai ✔)':'Question bank (correct answer marked ✔)'}</h2>${qh}</div></div>
+  <div class="foot"><button class="btn btn-ghost" id="skx">${id?'← Kembali ke awal':'← Back to start'}</button><span class="spacer"></span></div>`;
+  $('skx').onclick=()=>{SKIM=false;state.screen='welcome';history.replaceState(null,'',location.pathname);render()};}
 /* ===== review mode (?review=1): Planner + HSSE Specialist ===== */
 function renderReview(h){const l=L();
   h.innerHTML=`<div class="panel"><div class="eyebrow">${l.reviewMode}</div><h2>${l.reviewH}</h2><p>${l.reviewP}</p>
