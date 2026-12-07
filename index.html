@@ -65,6 +65,12 @@ canvas#badge{width:100%;max-width:340px;border-radius:14px;box-shadow:0 10px 30p
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}#printArea img{width:90mm}}
 #printArea{display:none}
 </style>
+<style>
+.pic{margin:16px 0;border-radius:10px;overflow:hidden;border:1px solid #e3e3e3;background:#fff;cursor:zoom-in;opacity:0;transform:translateY(14px) scale(.985);transition:opacity .7s ease,transform .7s ease}
+.pic.in{opacity:1;transform:none}.pic img{display:block;width:100%;height:auto;transition:transform 6s ease}.pic.in img{transform:scale(1.02)}
+.pic span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#777;padding:6px 10px;border-top:1px solid #eee}
+@media (prefers-reduced-motion:reduce){.pic,.pic img{transition:none;opacity:1;transform:none}}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="topbar-inner">
@@ -84,7 +90,7 @@ canvas#badge{width:100%;max-width:340px;border-radius:14px;box-shadow:0 10px 30p
 
 <script>
 /* ===== CONFIG ===== */
-const APP_VERSION = "v1.1.0";
+const APP_VERSION = "v1.2.0";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyi34G5I3Dn9LKQBbaseAvqOWKwVvcfD1lSY9IUaNEg05u7iUl2uaeyLAeigGmqPQSzFw/exec";            // paste the deployed Apps Script web-app URL here (see Code.gs)
 const REVIEW_APPROVED = false;         // set true after the Planner and the HSSE Specialist both sign off
 const PASS_PCT = 80, QUESTIONS_PER_ATTEMPT = 15, MAX_ATTEMPTS = 2, MIN_READ_SECONDS = 40;
@@ -174,6 +180,7 @@ function render(){
   if(REVIEW && s==='welcome') return renderReview(host);
   ({welcome:renderWelcome,details:renderDetails,mod:renderMod,qintro:renderQIntro,q:renderQ,result:renderResult,badge:renderBadge}[s])(host);
   document.querySelector('.panel')&&(document.querySelector('.panel').scrollTop=0);
+  revealPics();
 }
 function renderWelcome(h){const l=L();
   h.innerHTML=`<div class="panel"><div class="eyebrow">${esc(l.sub)}</div><h2>${l.welcomeH}</h2><p>${esc(l.welcomeP)}</p>${l.how.map(x=>`<div class="key" style="font-weight:400">${esc(x)}</div>`).join('')}</div><div class="foot"><span class="spacer"></span><button class="btn btn-primary" id="go">${l.start}</button></div>`;
@@ -208,9 +215,13 @@ function loadPhoto(f){syncDetails();const r=new FileReader();r.onload=()=>{const
 function peek(src){$('peekImg').src=src;$('peek').classList.add('show')}
 $('peek').onclick=()=>$('peek').classList.remove('show');
 
-function modHtml(i,withListen){const m=MODS[i][lang],l=L();
+const MODIMG={m1:[0,1,2,3,4],m2:[5,6,7,8,9],m3:[10,11,12,13],m4:[14,15,16],m5:[17,18,19,20],m6:[21,22,26],m7:[23,24,25],m8:[27,28,29],m9:[30,31,32,33]};
+function picHtml(n,cap){const f='img/s'+String(n).padStart(2,'0')+'.jpg';return `<div class="pic" onclick="peek('${f}')"><img loading="lazy" src="${f}" alt=""><span>${cap}</span></div>`}
+let picObs=null;function revealPics(){if(!('IntersectionObserver' in window)){document.querySelectorAll('.pic').forEach(e=>e.classList.add('in'));return}
+ if(picObs)picObs.disconnect();picObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');picObs.unobserve(e.target)}}),{threshold:.15});document.querySelectorAll('.pic:not(.in)').forEach(e=>picObs.observe(e))}
+function modHtml(i,withListen){setTimeout(revealPics,50);const m=MODS[i][lang],l=L();
   const au=withListen?`<div class="listen"><span class="pill">${l.listen}</span><audio controls preload="none" src="audio/${MODS[i].mid}_${lang}.mp3" onplay="this.playbackRate=window.lpRate||1" onerror="this.parentNode.style.display='none'"></audio><select onchange="window.lpRate=+this.value;var a=this.parentNode.querySelector('audio');a.playbackRate=window.lpRate" style="width:auto;padding:6px 8px;font-size:13px"><option value="1">1×</option><option value="1.15" ${window.lpRate==1.15?'selected':''}>1.15×</option><option value="1.3" ${window.lpRate==1.3?'selected':''}>1.3×</option></select></div>`:'';
-  return `<div class="eyebrow">${i+1} / ${MODS.length}</div><h2>${esc(m.title)}</h2>${au}${m.paras.map(p=>`<p>${esc(p)}</p>`).join('')}<div class="key">${esc(m.key)}</div>`}
+  return `<div class="eyebrow">${i+1} / ${MODS.length}</div><h2>${esc(m.title)}</h2>${au}${(()=>{const im=MODIMG[MODS[i].mid]||[],P=m.paras;let o='';P.forEach((p,k)=>{o+=`<p>${esc(p)}</p>`;const j=im.length?Math.floor((k+1)*im.length/P.length)-1:-1;const prev=k?Math.floor(k*im.length/P.length)-1:-1;for(let x=prev+1;x<=j;x++)o+=picHtml(im[x],(lang==='id'?'Slide induksi':'Induction slide')+' · '+(i+1)+'.'+(x+1))});for(let x=0;x<im.length;x++)if(!o.includes('img/s'+String(im[x]).padStart(2,'0')))o+=picHtml(im[x],'');return o})()}<div class="key">${esc(m.key)}</div>`}
 function renderMod(h){const l=L(),i=state.mod,last=i===MODS.length-1;
   h.innerHTML=`<div class="panel">${modHtml(i,true)}</div><div class="foot"><button class="btn btn-ghost" id="bk">${l.back}</button><span class="spacer"></span><span class="timer" id="tm"></span><button class="btn btn-primary" id="nx">${last?l.finish:l.next}</button></div>`;
   let left=(REVIEW?0:MIN_READ_SECONDS); const nx=$('nx'),tm=$('tm');
