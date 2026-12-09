@@ -216,7 +216,7 @@ body.pan #cbtn{background:var(--ink);color:#fff;border-color:var(--ink)}
 #lock.on{display:block}
 #lock i{display:block;height:4px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 #lock i b{display:block;height:100%;width:0;background:var(--green);transition:width .3s linear}
-#vbtn,#gbtn{border:1.5px solid var(--line);background:#fff;border-radius:20px;font:500 13px 'Jost',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;cursor:pointer;margin-left:8px}
+#vbtn{border:1.5px solid var(--line);background:#fff;border-radius:20px;font:500 13px 'Jost',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:8px 14px;cursor:pointer;margin-left:8px}
 #bot>div.lf{display:flex;align-items:center}
 .qh{font-size:15px;letter-spacing:.2em;color:var(--green);text-transform:uppercase;font-weight:500}
 .qq{font-size:32px;line-height:1.3;font-weight:500;margin:10px 0 24px;max-width:1100px}
@@ -238,7 +238,7 @@ body.pan #cbtn{background:var(--ink);color:#fff;border-color:var(--ink)}
 #bot .mid{position:static;transform:none;margin:0 auto;gap:8px}
 #back{padding:9px 14px;font-size:12px}
 #cont{padding:10px 24px;font-size:14px;letter-spacing:.1em}
-#cbtn,#vbtn,#gbtn{font-size:11px;padding:7px 10px;margin-left:0}
+#cbtn,#vbtn{font-size:11px;padding:7px 10px;margin-left:0}
 #bot>div.lf{gap:6px}
 #rst{position:static;padding:7px 12px;font-size:11px}
 #count{position:static;min-width:0;font-size:11px;letter-spacing:.06em;order:5}
@@ -256,7 +256,7 @@ body.pan{--pw:40vw}
 #lock{bottom:calc(var(--bot) - 44px)}
 body.pan{--pw:0px}#com{width:100%}
 }
-@media (max-width:720px) and (min-aspect-ratio:1/1){#count{display:none}#cbtn,#vbtn,#gbtn{font-size:10px;padding:6px 8px;letter-spacing:.06em}#back{padding:8px 10px;font-size:11px}#cont{padding:9px 16px;font-size:13px}#rst{padding:6px 9px;font-size:10px}#bot{gap:5px;padding:0 6px}#bot .mid{gap:5px}}
+@media (max-width:720px) and (min-aspect-ratio:1/1){#count{display:none}#cbtn,#vbtn{font-size:10px;padding:6px 8px;letter-spacing:.06em}#back{padding:8px 10px;font-size:11px}#cont{padding:9px 16px;font-size:13px}#rst{padding:6px 9px;font-size:10px}#bot{gap:5px;padding:0 6px}#bot .mid{gap:5px}}
 @media print{#top,#bot,#bar{display:none}}
 </style>
 </head>
@@ -264,7 +264,7 @@ body.pan{--pw:0px}#com{width:100%}
 <div id="top"><img id="logo" src="img/logo.png" alt="EcoOils"><div id="right"><span id="ver">v2.4.2</span><div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div></div></div>
 <div id="rot"></div>
 <div id="viewport"><div id="stage"></div></div>
-<div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button><button id="gbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><div class="mid"><button id="back"></button><button id="cont"></button></div><button id="rst"></button></div>
+<div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><div class="mid"><button id="back"></button><button id="cont"></button></div><button id="rst"></button></div>
 <div id="com"><h4><span id="comh"></span><button id="chide"></button></h4><div id="comt"></div></div>
 <div id="bar"></div>
 <div id="peek"><img alt=""></div>
@@ -276,7 +276,7 @@ D.ui = {
   qn: ["Question", "Pertanyaan"], wrong: ["Not quite. Discuss and try again.", "Belum tepat. Diskusikan dan coba lagi."], right: ["Correct", "Benar"],
   nextq: ["Next question", "Pertanyaan berikutnya"], pick: ["Select the correct answer to continue", "Pilih jawaban yang benar untuk melanjutkan"],
   reading: ["Commentary in progress. Continue appears when it ends.", "Komentar sedang berlangsung. Tombol Lanjutkan muncul setelah selesai."],
-  voice: ["Voice", "Suara"], female: ["♀ Female", "♀ Wanita"], male: ["♂ Male", "♂ Pria"], on: ["on", "aktif"], off: ["off", "mati"], kc: ["Knowledge check", "Uji pemahaman"],
+  voice: ["Voice", "Suara"], on: ["on", "aktif"], off: ["off", "mati"], kc: ["Knowledge check", "Uji pemahaman"],
   qnote: ["Discuss the question with the group, then select the answer.", "Diskusikan pertanyaan dengan peserta, lalu pilih jawabannya."],
   com: ["Show commentary", "Tampilkan komentar"], hide: ["Hide commentary", "Sembunyikan komentar"], comh: ["Presenter commentary", "Komentar presenter"],
   cont: ["Continue", "Lanjutkan"], start: ["Start", "Mulai"], restart: ["Restart", "Mulai ulang"],
@@ -656,7 +656,7 @@ const QZ = {
 
 </script>
 <script>
-const VER = "v2.5.0";
+const VER = "v2.5.1";
 document.getElementById('ver').textContent = VER;
 const ALL = []; SLIDES.forEach((s, i) => { s.nid = i; ALL.push(s); if (QZ[i]) ALL.push(Object.assign({ k: 'quiz', nid: -1 }, QZ[i])); });
 const NOLOCK = /[?&]nolock=1/.test(location.search);
@@ -703,7 +703,7 @@ function labels() {
   $('#count').textContent = `${idx + 1} / ${ALL.length}`;
   $('#bar').style.width = ((idx + 1) / ALL.length * 100) + '%';
   $('#rot').textContent = L(D.ui.rotate);
-  document.documentElement.lang = lang; $('#back').textContent = '← ' + L(D.ui.back); $('#back').classList.toggle('off', idx === 0); $('#rst').textContent = '↺ ' + L(D.ui.restart); $('#cbtn').textContent = L(pan ? D.ui.hide : D.ui.com); $('#chide').textContent = L(D.ui.hide); $('#comh').textContent = L(D.ui.comh) + ' · ' + (idx + 1); $('#comt').innerHTML = notesFor().map(p => '<p>' + p + '</p>').join(''); $('#vbtn').textContent = L(D.ui.voice) + ': ' + L(voiceOn ? D.ui.on : D.ui.off); $('#gbtn').textContent = L(gender === 'm' ? D.ui.male : D.ui.female); $('#gbtn').style.display = voiceOn ? '' : 'none'; drawQ(); paintLock(); $('#comt').scrollTop = 0;
+  document.documentElement.lang = lang; $('#back').textContent = '← ' + L(D.ui.back); $('#back').classList.toggle('off', idx === 0); $('#rst').textContent = '↺ ' + L(D.ui.restart); $('#cbtn').textContent = L(pan ? D.ui.hide : D.ui.com); $('#chide').textContent = L(D.ui.hide); $('#comh').textContent = L(D.ui.comh) + ' · ' + (idx + 1); $('#comt').innerHTML = notesFor().map(p => '<p>' + p + '</p>').join(''); $('#vbtn').textContent = L(D.ui.voice) + ': ' + L(voiceOn ? D.ui.on : D.ui.off); drawQ(); paintLock(); $('#comt').scrollTop = 0;
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
 }
 function notesFor() { const s = ALL[idx]; return s.nid >= 0 ? NOTES[lang === 'en' ? 0 : 1][s.nid] : [L(D.ui.qnote)]; }
@@ -721,23 +721,10 @@ window.toggleSnd = toggleSnd;
 /* ---- locking, voice, quiz ---- */
 const visited = new Set();
 let qs = { i: 0, ok: false, bad: [], pick: -1 };
-let gender = 'f'; try { gender = localStorage.getItem('eoGender') === 'm' ? 'm' : 'f'; } catch (e) {}
 let voiceOn = true; try { voiceOn = localStorage.getItem('eoVoice') !== '0'; } catch (e) {}
 let lk = { done: true, t0: 0, dur: 0, speechDone: false, speechStart: 0, timer: null };
 const synth = window.speechSynthesis;
 function stopSpeech() { try { if (synth) synth.cancel(); } catch (e) {} lk.token = (lk.token || 0) + 1; }
-const MALE_RE = /(^|[\s-])(male|george|ryan|mark|david|james|guy|thomas|daniel|oliver|arthur|alex|fred|andika|ardi|rishi|liam|brian|eric|roger|steffan)(\b|[\s-])/i;
-const FEMALE_RE = /(female|hazel|susan|libby|sonia|zira|samantha|karen|serena|kate|fiona|moira|tessa|damayanti|gadis|siti|amy|emma|aria|jenny|sara|nicky|stephanie|ayesha)/i;
-function pickVoice() {
-  const pre = lang === 'en' ? 'en' : 'id'; let vs = [];
-  try { vs = synth.getVoices().filter(x => x.lang && x.lang.toLowerCase().replace('_', '-').startsWith(pre)); } catch (e) {}
-  if (lang === 'en') { const gb = vs.filter(x => /gb/i.test(x.lang)); if (gb.length) vs = gb.concat(vs.filter(x => !/gb/i.test(x.lang))); }
-  const m = vs.find(x => MALE_RE.test(x.name) && !/female/i.test(x.name)), f = vs.find(x => FEMALE_RE.test(x.name));
-  const want = gender === 'm' ? m : f;
-  if (want) return { v: want, pitch: 1 };
-  /* no matching voice installed: use any voice of the language and shift pitch */
-  return { v: (gender === 'm' ? (vs.find(x => x !== f) || vs[0]) : (vs.find(x => x !== m) || vs[0])), pitch: gender === 'm' ? 0.72 : 1.12 };
-}
 function speakAll() {
   stopSpeech(); lk.speechDone = false;
   if (!voiceOn || !synth || NOLOCK) return;
@@ -746,7 +733,7 @@ function speakAll() {
     if (my !== lk.token) return;
     if (k >= paras.length) { if (Date.now() - lk.speechStart > lk.dur * 1000 * 0.35) lk.speechDone = true; return; }
     const u = new SpeechSynthesisUtterance(paras[k]); u.lang = lang === 'en' ? 'en-GB' : 'id-ID'; u.rate = 0.95;
-    const pk = pickVoice(); if (pk.v) u.voice = pk.v; u.pitch = pk.pitch;
+    const vs = synth.getVoices(); const v = vs.find(x => x.lang && x.lang.toLowerCase().startsWith(lang === 'en' ? 'en' : 'id')); if (v) u.voice = v;
     u.onend = () => go(k + 1); u.onerror = () => { };
     synth.speak(u);
   };
@@ -838,7 +825,6 @@ window.addEventListener('resize', fit);
 var pan = true; try { pan = localStorage.getItem('eoPan') !== '0'; } catch (e) {}
 function setPan(v) { pan = v; labels(); document.body.classList.toggle('pan', v); try { localStorage.setItem('eoPan', v ? '1' : '0'); } catch (e) {} fit(); }
 $('#vbtn').addEventListener('click', () => { voiceOn = !voiceOn; try { localStorage.setItem('eoVoice', voiceOn ? '1' : '0'); } catch (e) {} if (!voiceOn) stopSpeech(); else if (!lk.done) { lk.speechDone = false; speakAll(); } labels(); $('#vbtn').blur(); });
-$('#gbtn').addEventListener('click', () => { gender = gender === 'm' ? 'f' : 'm'; try { localStorage.setItem('eoGender', gender); } catch (e) {} if (!lk.done) { lk.speechDone = false; speakAll(); } labels(); $('#gbtn').blur(); });
 $('#chide').addEventListener('click', () => setPan(false));
 $('#back').addEventListener('click', () => { back(); $('#back').blur(); });
 $('#rst').addEventListener('click', () => { try { localStorage.removeItem('eoIdx'); } catch (e) {} visited.clear(); show(0, -1); $('#rst').blur(); });
