@@ -656,7 +656,7 @@ const QZ = {
 
 </script>
 <script>
-const VER = "v2.5.1";
+const VER = "v2.5.2";
 document.getElementById('ver').textContent = VER;
 const ALL = []; SLIDES.forEach((s, i) => { s.nid = i; ALL.push(s); if (QZ[i]) ALL.push(Object.assign({ k: 'quiz', nid: -1 }, QZ[i])); });
 const NOLOCK = /[?&]nolock=1/.test(location.search);
@@ -739,13 +739,20 @@ function speakAll() {
   };
   go(0);
 }
+let isAway = false;
+function goAway() { if (isAway) return; isAway = true; stopSpeech(); stopSnd(); const b = $('#snd'); if (b) b.textContent = '▶ ' + L(D.ui.play); }
+function comeBack() { if (!isAway || document.visibilityState !== 'visible' || !document.hasFocus()) return; isAway = false; if (!lk.done && voiceOn) { lk.speechDone = false; speakAll(); } }
+document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? goAway() : comeBack());
+window.addEventListener('pagehide', goAway); window.addEventListener('blur', goAway); window.addEventListener('focus', comeBack);
 function startLock() {
   clearInterval(lk.timer);
   const s = ALL[idx];
   if (NOLOCK || s.nid < 0 || visited.has(idx)) { lk.done = true; paintLock(); return; }
   const words = notesFor().join(' ').split(/\s+/).length;
   lk.dur = Math.min(150, Math.max(8, words / 2.4)); lk.t0 = Date.now(); lk.done = false; lk.speechDone = false;
+  lk.tk = Date.now();
   lk.timer = setInterval(() => {
+    const now = Date.now(); if (isAway) { lk.t0 += now - lk.tk; lk.tk = now; return; } lk.tk = now;
     const el = (Date.now() - lk.t0) / 1000;
     const spoken = voiceOn && synth && synth.speaking;
     if (lk.speechDone || (!spoken && el >= lk.dur) || el >= lk.dur * 1.8) { lk.done = true; visited.add(idx); clearInterval(lk.timer); }
