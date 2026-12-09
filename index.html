@@ -171,15 +171,15 @@ tr:nth-child(even) td{background:var(--soft)}
 .tick{width:38px;height:38px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-size:20px;font-weight:600}
 /* cover/close */
 .cover{display:flex;height:100%;padding:0}
-.cv-l{width:50%;padding:0 0 0 80px;display:flex;flex-direction:column;justify-content:center;position:relative}
+.cv-l{width:44%;padding:0 0 0 76px;display:flex;flex-direction:column;justify-content:center;position:relative}
 .cv-l .bar{position:absolute;left:44px;top:120px;width:10px;height:96px;background:var(--yellow)}
 .cv-l img{width:210px;margin-bottom:38px}
-.cv-l h2{margin:0;font-size:52px;font-weight:300;letter-spacing:.1em;line-height:1.2;color:var(--ink)}
+.cv-l h2{margin:0;font-size:42px;font-weight:300;letter-spacing:.1em;line-height:1.2;color:var(--ink)}
 .cv-l h2.b{font-weight:500}
 .cv-l .site{margin:26px 0 0;font-size:24px;letter-spacing:.34em;color:var(--green);font-weight:500}
-.cv-l p{margin:22px 0 0;font-size:24px;color:#444;line-height:1.35;max-width:520px}
+.cv-l p{margin:22px 0 0;font-size:24px;color:#444;line-height:1.35;max-width:480px}
 .cv-l small{position:absolute;left:80px;bottom:40px;font-size:16px;letter-spacing:.12em;color:var(--grey)}
-.cv-r{width:50%;background:url(img/aerial.jpg) center/cover}
+.cv-r{width:52%;margin:0 36px 0 0;background:url(img/aerial.jpg) center/contain no-repeat}
 .close{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;padding:0 120px}
 .close h2{font-size:78px;font-weight:300;letter-spacing:.2em;margin:0;color:var(--grey)}
 .close .r{width:90px;height:6px;background:var(--yellow);margin:26px 0}
@@ -232,7 +232,7 @@ body.pan #cbtn{background:var(--ink);color:#fff;border-color:var(--ink)}
 </style>
 </head>
 <body>
-<div id="top"><img id="logo" src="img/logo.png" alt="EcoOils"><div id="right"><span id="ver">v2.4.1</span><div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div></div></div>
+<div id="top"><img id="logo" src="img/logo.png" alt="EcoOils"><div id="right"><span id="ver">v2.4.2</span><div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div></div></div>
 <div id="rot"></div>
 <div id="viewport"><div id="stage"></div></div>
 <div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><div class="mid"><button id="back"></button><button id="cont"></button></div><button id="rst"></button></div>
@@ -377,8 +377,8 @@ const SLIDES = [
 
   { k: "map", kick: ["Welcome", "Selamat datang"], title: ["General Site Layout", "Tata Letak Umum Lokasi"],
     pins: [
-      [1, 41, 12, ["SBE Warehouse", "Gudang SBE"]],
-      [2, 76, 14, ["West Gate & Weighbridge", "Gerbang Barat & Jembatan Timbang"]],
+      [1, 41, 8, ["SBE Warehouse", "Gudang SBE"]],
+      [2, 75, 8, ["West Gate & Weighbridge", "Gerbang Barat & Jembatan Timbang"]],
       [3, 7, 32, ["Plot B", "Plot B"]],
       [4, 40, 24, ["Extraction", "Ekstraksi"]],
       [5, 23, 30, ["DTP & SILO (under construction, project)", "DTP & SILO (Dalam Konstruksi – proyek)"]],
@@ -627,7 +627,7 @@ const QZ = {
 
 </script>
 <script>
-const VER = "v2.4.1";
+const VER = "v2.4.2";
 document.getElementById('ver').textContent = VER;
 const ALL = []; SLIDES.forEach((s, i) => { s.nid = i; ALL.push(s); if (QZ[i]) ALL.push(Object.assign({ k: 'quiz', nid: -1 }, QZ[i])); });
 const NOLOCK = /[?&]nolock=1/.test(location.search);
