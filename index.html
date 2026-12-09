@@ -197,13 +197,19 @@ img[data-peek]{cursor:zoom-in}
 @media (max-width:700px){:root{--bot:64px}#cont{padding:12px 32px;font-size:16px}#top img{height:32px}}
 #com{position:fixed;right:0;top:var(--bar);bottom:var(--bot);width:430px;background:#fff;border-left:1px solid var(--line);z-index:18;display:none;flex-direction:column}
 body.pan #com{display:flex}body.pan{--pw:430px}
-#chide{float:right;border:0;background:var(--soft);border-radius:14px;font:500 12px 'Jost',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;cursor:pointer;color:var(--ink);margin-top:-4px}
-#com h4{margin:0;padding:14px 22px 10px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--green);font-weight:600;border-bottom:1px solid var(--line)}
+#chide{white-space:nowrap;border:0;background:var(--soft);border-radius:14px;font:500 12px 'Jost',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;cursor:pointer;color:var(--ink)}
+#com h4 span{line-height:1.3}
+#com h4{gap:10px;display:flex;justify-content:space-between;align-items:center;margin:0;padding:10px 22px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--green);font-weight:600;border-bottom:1px solid var(--line)}
 #comt{overflow:auto;padding:14px 22px 24px;font-size:18px;line-height:1.5}
 #comt p{margin:0 0 14px}
 #cbtn{border:1.5px solid var(--line);background:#fff;border-radius:20px;font:500 13px 'Jost',sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:8px 16px;cursor:pointer;color:var(--ink)}
 body.pan #cbtn{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media (max-width:900px){body.pan{--pw:0px}#com{width:100%;top:auto;height:50%;border-left:0;border-top:2px solid var(--green)}}
+#bot .mid{display:flex;align-items:center;gap:14px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#back,#rst{border:1.5px solid var(--line);background:#fff;border-radius:30px;font:500 14px 'Jost',sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;color:var(--ink);padding:12px 22px}
+#rst{position:absolute;right:28px;top:12px;padding:7px 16px;font-size:12px}
+#back:hover,#rst:hover{border-color:var(--green)}
+#back.off{visibility:hidden}
 #cont{transition:opacity .5s,transform .5s,box-shadow .15s}
 #cont.locked{opacity:0;pointer-events:none;transform:translateY(10px)}
 #lock{position:fixed;left:50%;bottom:calc(var(--bot)/2 - 20px);transform:translateX(-50%);width:min(520px,60vw);text-align:center;font-size:13px;letter-spacing:.06em;color:var(--grey);z-index:19;display:none}
@@ -226,10 +232,10 @@ body.pan #cbtn{background:var(--ink);color:#fff;border-color:var(--ink)}
 </style>
 </head>
 <body>
-<div id="top"><img id="logo" src="img/logo.png" alt="EcoOils"><div id="right"><span id="ver">v2.3.1</span><div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div></div></div>
+<div id="top"><img id="logo" src="img/logo.png" alt="EcoOils"><div id="right"><span id="ver">v2.4.0</span><div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div></div></div>
 <div id="rot"></div>
 <div id="viewport"><div id="stage"></div></div>
-<div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><button id="cont"></button><span style="min-width:90px"></span></div>
+<div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><div class="mid"><button id="back"></button><button id="cont"></button></div><button id="rst"></button></div>
 <div id="com"><h4><span id="comh"></span><button id="chide"></button></h4><div id="comt"></div></div>
 <div id="bar"></div>
 <div id="peek"><img alt=""></div>
@@ -237,6 +243,7 @@ body.pan #cbtn{background:var(--ink);color:#fff;border-color:var(--ink)}
 /* Slide content, EN + ID. Each text = [EN, ID]. */
 const D = {};
 D.ui = {
+  back: ["Back", "Kembali"],
   qn: ["Question", "Pertanyaan"], wrong: ["Not quite. Discuss and try again.", "Belum tepat. Diskusikan dan coba lagi."], right: ["Correct", "Benar"],
   nextq: ["Next question", "Pertanyaan berikutnya"], pick: ["Select the correct answer to continue", "Pilih jawaban yang benar untuk melanjutkan"],
   reading: ["Commentary in progress. Continue appears when it ends.", "Komentar sedang berlangsung. Tombol Lanjutkan muncul setelah selesai."],
@@ -621,7 +628,7 @@ const QZ = {
 
 </script>
 <script>
-const VER = "v2.3.1";
+const VER = "v2.4.0";
 document.getElementById('ver').textContent = VER;
 const ALL = []; SLIDES.forEach((s, i) => { s.nid = i; ALL.push(s); if (QZ[i]) ALL.push(Object.assign({ k: 'quiz', nid: -1 }, QZ[i])); });
 const NOLOCK = /[?&]nolock=1/.test(location.search);
@@ -668,7 +675,7 @@ function labels() {
   $('#count').textContent = `${idx + 1} / ${ALL.length}`;
   $('#bar').style.width = ((idx + 1) / ALL.length * 100) + '%';
   $('#rot').textContent = L(D.ui.rotate);
-  document.documentElement.lang = lang; $('#cbtn').textContent = L(pan ? D.ui.hide : D.ui.com); $('#chide').textContent = L(D.ui.hide); $('#comh').textContent = L(D.ui.comh) + ' · ' + (idx + 1); $('#comt').innerHTML = notesFor().map(p => '<p>' + p + '</p>').join(''); $('#vbtn').textContent = L(D.ui.voice) + ': ' + L(voiceOn ? D.ui.on : D.ui.off); drawQ(); paintLock(); $('#comt').scrollTop = 0;
+  document.documentElement.lang = lang; $('#back').textContent = '← ' + L(D.ui.back); $('#back').classList.toggle('off', idx === 0); $('#rst').textContent = '↺ ' + L(D.ui.restart); $('#cbtn').textContent = L(pan ? D.ui.hide : D.ui.com); $('#chide').textContent = L(D.ui.hide); $('#comh').textContent = L(D.ui.comh) + ' · ' + (idx + 1); $('#comt').innerHTML = notesFor().map(p => '<p>' + p + '</p>').join(''); $('#vbtn').textContent = L(D.ui.voice) + ': ' + L(voiceOn ? D.ui.on : D.ui.off); drawQ(); paintLock(); $('#comt').scrollTop = 0;
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
 }
 function notesFor() { const s = ALL[idx]; return s.nid >= 0 ? NOTES[lang === 'en' ? 0 : 1][s.nid] : [L(D.ui.qnote)]; }
@@ -791,6 +798,8 @@ var pan = true; try { pan = localStorage.getItem('eoPan') !== '0'; } catch (e) {
 function setPan(v) { pan = v; labels(); document.body.classList.toggle('pan', v); try { localStorage.setItem('eoPan', v ? '1' : '0'); } catch (e) {} fit(); }
 $('#vbtn').addEventListener('click', () => { voiceOn = !voiceOn; try { localStorage.setItem('eoVoice', voiceOn ? '1' : '0'); } catch (e) {} if (!voiceOn) stopSpeech(); else if (!lk.done) { lk.speechDone = false; speakAll(); } labels(); $('#vbtn').blur(); });
 $('#chide').addEventListener('click', () => setPan(false));
+$('#back').addEventListener('click', () => { back(); $('#back').blur(); });
+$('#rst').addEventListener('click', () => { try { localStorage.removeItem('eoIdx'); } catch (e) {} visited.clear(); show(0, -1); $('#rst').blur(); });
 $('#cbtn').addEventListener('click', () => { setPan(!pan); $('#cbtn').blur(); });
 document.addEventListener('keydown', e => { if (e.key === 'c' || e.key === 'C') setPan(!pan); });
 setPan(pan);
