@@ -226,7 +226,7 @@ body.pan #cbtn{background:var(--ink);color:#fff;border-color:var(--ink)}
 </style>
 </head>
 <body>
-<div id="top"><img id="logo" src="img/logo.png" alt="EcoOils"><div id="right"><span id="ver">v2.3.0</span><div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div></div></div>
+<div id="top"><img id="logo" src="img/logo.png" alt="EcoOils"><div id="right"><span id="ver">v2.3.1</span><div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div></div></div>
 <div id="rot"></div>
 <div id="viewport"><div id="stage"></div></div>
 <div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><button id="cont"></button><span style="min-width:90px"></span></div>
@@ -621,7 +621,7 @@ const QZ = {
 
 </script>
 <script>
-const VER = "v2.3.0";
+const VER = "v2.3.1";
 document.getElementById('ver').textContent = VER;
 const ALL = []; SLIDES.forEach((s, i) => { s.nid = i; ALL.push(s); if (QZ[i]) ALL.push(Object.assign({ k: 'quiz', nid: -1 }, QZ[i])); });
 const NOLOCK = /[?&]nolock=1/.test(location.search);
