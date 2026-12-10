@@ -263,6 +263,8 @@ body.pan{--pw:0px}#com{width:100%}
 #cont.locked{position:absolute;visibility:hidden}
 #lock{bottom:calc(var(--bot) + 8px)!important;background:rgba(255,255,255,.92);border-radius:10px;padding:6px 12px}
 @media (max-width:900px),(max-height:500px){#pbtn{padding:9px 14px;font-size:12px}}
+#spd{border:1.5px solid var(--line);background:#fff;border-radius:30px;font:500 14px 'Jost',sans-serif;letter-spacing:.08em;color:var(--ink);padding:11px 12px;cursor:pointer}
+@media (max-width:900px),(max-height:500px){#spd{padding:8px 6px;font-size:12px}}
 @media print{#top,#bot,#bar{display:none}}
 </style>
 </head>
@@ -270,7 +272,7 @@ body.pan{--pw:0px}#com{width:100%}
 <div id="top"><img id="logo" src="img/logo.png" alt="EcoOils"><div id="right"><span id="ver">v2.4.2</span><div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div></div></div>
 <div id="rot"></div>
 <div id="viewport"><div id="stage"></div></div>
-<div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><div class="mid"><button id="back"></button><button id="pbtn"></button><button id="cont"></button></div><button id="rst"></button></div>
+<div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><div class="mid"><button id="back"></button><select id="spd" aria-label="Speed" title="Speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option></select><button id="pbtn"></button><button id="cont"></button></div><button id="rst"></button></div>
 <div id="com"><h4><span id="comh"></span><button id="chide"></button></h4><div id="comt"></div></div>
 <div id="bar"></div>
 <div id="peek"><img alt=""></div>
@@ -662,7 +664,7 @@ const QZ = {
 
 </script>
 <script>
-const VER = "v2.6.0";
+const VER = "v2.7.0";
 document.getElementById('ver').textContent = VER;
 const ALL = []; SLIDES.forEach((s, i) => { s.nid = i; ALL.push(s); if (QZ[i]) ALL.push(Object.assign({ k: 'quiz', nid: -1 }, QZ[i])); });
 const NOLOCK = /[?&]nolock=1/.test(location.search);
@@ -738,7 +740,7 @@ function speakAll(start) {
   const go = k => {
     if (my !== lk.token) return; lk.k = k;
     if (k >= paras.length) { if (Date.now() - lk.speechStart > lk.dur * 1000 * 0.35) lk.speechDone = true; return; }
-    const u = new SpeechSynthesisUtterance(paras[k]); u.lang = lang === 'en' ? 'en-GB' : 'id-ID'; u.rate = 0.95;
+    const u = new SpeechSynthesisUtterance(paras[k]); u.lang = lang === 'en' ? 'en-GB' : 'id-ID'; u.rate = Math.min(2, 0.95 * speed);
     const vs = synth.getVoices(); const v = vs.find(x => x.lang && x.lang.toLowerCase().startsWith(lang === 'en' ? 'en' : 'id')); if (v) u.voice = v;
     u.onend = () => go(k + 1); u.onerror = () => { };
     synth.speak(u);
@@ -746,6 +748,7 @@ function speakAll(start) {
   go(start);
 }
 let isAway = false, paused = false;
+let speed = 1; try { const sv = parseFloat(localStorage.getItem('eoSpeed')); if ([0.5, 1, 1.25, 1.5, 1.75].includes(sv)) speed = sv; } catch (e) {}
 function goAway() { if (isAway) return; isAway = true; stopSpeech(); stopSnd(); const b = $('#snd'); if (b) b.textContent = '▶ ' + L(D.ui.play); }
 function comeBack() { if (!isAway || document.visibilityState !== 'visible' || !document.hasFocus()) return; isAway = false; if (!lk.done && voiceOn && !paused) { lk.speechDone = false; speakAll(lk.k || 0); } }
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? goAway() : comeBack());
@@ -761,7 +764,7 @@ function startLock() {
   const s = ALL[idx];
   if (NOLOCK || s.nid < 0 || visited.has(idx)) { lk.done = true; paintLock(); return; }
   const words = notesFor().join(' ').split(/\s+/).length;
-  lk.dur = Math.min(150, Math.max(8, words / 2.4)); lk.t0 = Date.now(); lk.done = false; lk.speechDone = false;
+  lk.base = Math.min(150, Math.max(8, words / 2.4)); lk.dur = lk.base / speed; lk.t0 = Date.now(); lk.done = false; lk.speechDone = false;
   lk.tk = Date.now();
   lk.timer = setInterval(() => {
     const now = Date.now(); if (isAway || paused) { lk.t0 += now - lk.tk; lk.tk = now; return; } lk.tk = now;
@@ -846,6 +849,8 @@ window.addEventListener('resize', fit);
 var pan = true; try { pan = localStorage.getItem('eoPan') !== '0'; } catch (e) {}
 function setPan(v) { pan = v; labels(); document.body.classList.toggle('pan', v); try { localStorage.setItem('eoPan', v ? '1' : '0'); } catch (e) {} fit(); }
 $('#vbtn').addEventListener('click', () => { voiceOn = !voiceOn; try { localStorage.setItem('eoVoice', voiceOn ? '1' : '0'); } catch (e) {} if (!voiceOn) stopSpeech(); else if (!lk.done) { lk.speechDone = false; speakAll(); } labels(); $('#vbtn').blur(); });
+$('#spd').value = String(speed);
+$('#spd').addEventListener('change', () => { speed = parseFloat($('#spd').value); try { localStorage.setItem('eoSpeed', String(speed)); } catch (e) {} if (lk.base) lk.dur = lk.base / speed; if (!lk.done && !paused && voiceOn) { lk.speechDone = false; speakAll(lk.k || 0); } $('#spd').blur(); });
 $('#pbtn').addEventListener('click', () => { togglePause(); $('#pbtn').blur(); });
 $('#chide').addEventListener('click', () => setPan(false));
 $('#back').addEventListener('click', () => { back(); $('#back').blur(); });
