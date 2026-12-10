@@ -656,7 +656,7 @@ const QZ = {
 
 </script>
 <script>
-const VER = "v2.5.2";
+const VER = "v2.5.3";
 document.getElementById('ver').textContent = VER;
 const ALL = []; SLIDES.forEach((s, i) => { s.nid = i; ALL.push(s); if (QZ[i]) ALL.push(Object.assign({ k: 'quiz', nid: -1 }, QZ[i])); });
 const NOLOCK = /[?&]nolock=1/.test(location.search);
@@ -728,7 +728,7 @@ function stopSpeech() { try { if (synth) synth.cancel(); } catch (e) {} lk.token
 function speakAll() {
   stopSpeech(); lk.speechDone = false;
   if (!voiceOn || !synth || NOLOCK) return;
-  const my = lk.token, paras = notesFor().map(t => t.replace(/Sei Mangkei/g, 'Say Maang key')); lk.speechStart = Date.now();
+  const my = lk.token, paras = notesFor().map(t => t.replace(/Sei Mangkei/g, 'Say Maang key').replace(/Eco-?Oils/gi, 'Eco Oils')); lk.speechStart = Date.now();
   const go = k => {
     if (my !== lk.token) return;
     if (k >= paras.length) { if (Date.now() - lk.speechStart > lk.dur * 1000 * 0.35) lk.speechDone = true; return; }
