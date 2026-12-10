@@ -257,6 +257,12 @@ body.pan{--pw:40vw}
 body.pan{--pw:0px}#com{width:100%}
 }
 @media (max-width:720px) and (min-aspect-ratio:1/1){#count{display:none}#cbtn,#vbtn{font-size:10px;padding:6px 8px;letter-spacing:.06em}#back{padding:8px 10px;font-size:11px}#cont{padding:9px 16px;font-size:13px}#rst{padding:6px 9px;font-size:10px}#bot{gap:5px;padding:0 6px}#bot .mid{gap:5px}}
+#pbtn{display:none;border:1.5px solid var(--ink);background:var(--ink);color:#fff;border-radius:30px;font:500 14px 'Jost',sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;padding:12px 24px}
+#pbtn.on{display:inline-block}
+#pbtn.res{background:var(--green);border-color:var(--green)}
+#cont.locked{position:absolute;visibility:hidden}
+#lock{bottom:calc(var(--bot) + 8px)!important;background:rgba(255,255,255,.92);border-radius:10px;padding:6px 12px}
+@media (max-width:900px),(max-height:500px){#pbtn{padding:9px 14px;font-size:12px}}
 @media print{#top,#bot,#bar{display:none}}
 </style>
 </head>
@@ -264,7 +270,7 @@ body.pan{--pw:0px}#com{width:100%}
 <div id="top"><img id="logo" src="img/logo.png" alt="EcoOils"><div id="right"><span id="ver">v2.4.2</span><div class="lang"><button data-l="en" class="on">EN</button><button data-l="id">ID</button></div></div></div>
 <div id="rot"></div>
 <div id="viewport"><div id="stage"></div></div>
-<div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><div class="mid"><button id="back"></button><button id="cont"></button></div><button id="rst"></button></div>
+<div id="bot"><span id="count"></span><div class="lf"><button id="cbtn"></button><button id="vbtn"></button></div><div id="lock"><span id="lockt"></span><i><b id="lockb"></b></i></div><div class="mid"><button id="back"></button><button id="pbtn"></button><button id="cont"></button></div><button id="rst"></button></div>
 <div id="com"><h4><span id="comh"></span><button id="chide"></button></h4><div id="comt"></div></div>
 <div id="bar"></div>
 <div id="peek"><img alt=""></div>
@@ -276,7 +282,7 @@ D.ui = {
   qn: ["Question", "Pertanyaan"], wrong: ["Not quite. Discuss and try again.", "Belum tepat. Diskusikan dan coba lagi."], right: ["Correct", "Benar"],
   nextq: ["Next question", "Pertanyaan berikutnya"], pick: ["Select the correct answer to continue", "Pilih jawaban yang benar untuk melanjutkan"],
   reading: ["Commentary in progress. Continue appears when it ends.", "Komentar sedang berlangsung. Tombol Lanjutkan muncul setelah selesai."],
-  voice: ["Voice", "Suara"], on: ["on", "aktif"], off: ["off", "mati"], kc: ["Knowledge check", "Uji pemahaman"],
+  voice: ["Voice", "Suara"], pause: ["Pause", "Jeda"], resume: ["Resume", "Lanjut"], paused: ["Paused – press Resume to continue", "Dijeda – tekan Lanjut untuk meneruskan"], on: ["on", "aktif"], off: ["off", "mati"], kc: ["Knowledge check", "Uji pemahaman"],
   qnote: ["Discuss the question with the group, then select the answer.", "Diskusikan pertanyaan dengan peserta, lalu pilih jawabannya."],
   com: ["Show commentary", "Tampilkan komentar"], hide: ["Hide commentary", "Sembunyikan komentar"], comh: ["Presenter commentary", "Komentar presenter"],
   cont: ["Continue", "Lanjutkan"], start: ["Start", "Mulai"], restart: ["Restart", "Mulai ulang"],
@@ -656,7 +662,7 @@ const QZ = {
 
 </script>
 <script>
-const VER = "v2.5.3";
+const VER = "v2.6.0";
 document.getElementById('ver').textContent = VER;
 const ALL = []; SLIDES.forEach((s, i) => { s.nid = i; ALL.push(s); if (QZ[i]) ALL.push(Object.assign({ k: 'quiz', nid: -1 }, QZ[i])); });
 const NOLOCK = /[?&]nolock=1/.test(location.search);
@@ -725,34 +731,40 @@ let voiceOn = true; try { voiceOn = localStorage.getItem('eoVoice') !== '0'; } c
 let lk = { done: true, t0: 0, dur: 0, speechDone: false, speechStart: 0, timer: null };
 const synth = window.speechSynthesis;
 function stopSpeech() { try { if (synth) synth.cancel(); } catch (e) {} lk.token = (lk.token || 0) + 1; }
-function speakAll() {
-  stopSpeech(); lk.speechDone = false;
-  if (!voiceOn || !synth || NOLOCK) return;
-  const my = lk.token, paras = notesFor().map(t => t.replace(/Sei Mangkei/g, 'Say Maang key').replace(/Eco-?Oils/gi, 'Eco Oils')); lk.speechStart = Date.now();
+function speakAll(start) {
+  stopSpeech(); lk.speechDone = false; start = start || 0;
+  if (!voiceOn || !synth || NOLOCK || paused) return;
+  const my = lk.token, paras = notesFor().map(t => t.replace(/Sei Mangkei/g, 'Say Maang key').replace(/Eco-?Oils/gi, 'Eco Oils')); if (!start) lk.speechStart = Date.now();
   const go = k => {
-    if (my !== lk.token) return;
+    if (my !== lk.token) return; lk.k = k;
     if (k >= paras.length) { if (Date.now() - lk.speechStart > lk.dur * 1000 * 0.35) lk.speechDone = true; return; }
     const u = new SpeechSynthesisUtterance(paras[k]); u.lang = lang === 'en' ? 'en-GB' : 'id-ID'; u.rate = 0.95;
     const vs = synth.getVoices(); const v = vs.find(x => x.lang && x.lang.toLowerCase().startsWith(lang === 'en' ? 'en' : 'id')); if (v) u.voice = v;
     u.onend = () => go(k + 1); u.onerror = () => { };
     synth.speak(u);
   };
-  go(0);
+  go(start);
 }
-let isAway = false;
+let isAway = false, paused = false;
 function goAway() { if (isAway) return; isAway = true; stopSpeech(); stopSnd(); const b = $('#snd'); if (b) b.textContent = '▶ ' + L(D.ui.play); }
-function comeBack() { if (!isAway || document.visibilityState !== 'visible' || !document.hasFocus()) return; isAway = false; if (!lk.done && voiceOn) { lk.speechDone = false; speakAll(); } }
+function comeBack() { if (!isAway || document.visibilityState !== 'visible' || !document.hasFocus()) return; isAway = false; if (!lk.done && voiceOn && !paused) { lk.speechDone = false; speakAll(lk.k || 0); } }
 document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' ? goAway() : comeBack());
 window.addEventListener('pagehide', goAway); window.addEventListener('blur', goAway); window.addEventListener('focus', comeBack);
+function togglePause() {
+  if (!paused && (lk.done || ALL[idx].k === 'quiz')) return;
+  paused = !paused;
+  if (paused) { stopSpeech(); stopSnd(); } else if (voiceOn && !lk.done) { lk.speechDone = false; speakAll(lk.k || 0); }
+  paintLock();
+}
 function startLock() {
-  clearInterval(lk.timer);
+  paused = false; lk.k = 0; clearInterval(lk.timer);
   const s = ALL[idx];
   if (NOLOCK || s.nid < 0 || visited.has(idx)) { lk.done = true; paintLock(); return; }
   const words = notesFor().join(' ').split(/\s+/).length;
   lk.dur = Math.min(150, Math.max(8, words / 2.4)); lk.t0 = Date.now(); lk.done = false; lk.speechDone = false;
   lk.tk = Date.now();
   lk.timer = setInterval(() => {
-    const now = Date.now(); if (isAway) { lk.t0 += now - lk.tk; lk.tk = now; return; } lk.tk = now;
+    const now = Date.now(); if (isAway || paused) { lk.t0 += now - lk.tk; lk.tk = now; return; } lk.tk = now;
     const el = (Date.now() - lk.t0) / 1000;
     const spoken = voiceOn && synth && synth.speaking;
     if (lk.speechDone || (!spoken && el >= lk.dur) || el >= lk.dur * 1.8) { lk.done = true; visited.add(idx); clearInterval(lk.timer); }
@@ -765,8 +777,9 @@ function paintLock() {
   const l = locked(), s = ALL[idx];
   $('#cont').classList.toggle('locked', l);
   $('#lock').classList.toggle('on', l);
+  const pb = $('#pbtn'); const showP = (l && s.k !== 'quiz') || paused; pb.classList.toggle('on', showP); pb.classList.toggle('res', paused); pb.textContent = paused ? '▶ ' + L(D.ui.resume) : '❚❚ ' + L(D.ui.pause);
   if (l) {
-    $('#lockt').textContent = s.k === 'quiz' ? L(D.ui.pick) : L(D.ui.reading);
+    $('#lockt').textContent = paused ? L(D.ui.paused) : (s.k === 'quiz' ? L(D.ui.pick) : L(D.ui.reading));
     const pct = s.k === 'quiz' ? 0 : Math.min(100, (Date.now() - lk.t0) / (lk.dur * 10));
     $('#lockb').style.width = pct + '%';
   }
@@ -825,6 +838,7 @@ $('#cont').addEventListener('click', () => { if ($('#peek').classList.contains('
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.l; rerender(); b.blur(); }));
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closePeek(); return; }
+  if (e.key === 'p' || e.key === 'P') { togglePause(); return; }
   if (['ArrowRight', 'PageDown', 'Enter', ' '].includes(e.key)) { e.preventDefault(); if ($('#peek').classList.contains('on')) closePeek(); else next(); }
   else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); back(); }
 });
@@ -832,6 +846,7 @@ window.addEventListener('resize', fit);
 var pan = true; try { pan = localStorage.getItem('eoPan') !== '0'; } catch (e) {}
 function setPan(v) { pan = v; labels(); document.body.classList.toggle('pan', v); try { localStorage.setItem('eoPan', v ? '1' : '0'); } catch (e) {} fit(); }
 $('#vbtn').addEventListener('click', () => { voiceOn = !voiceOn; try { localStorage.setItem('eoVoice', voiceOn ? '1' : '0'); } catch (e) {} if (!voiceOn) stopSpeech(); else if (!lk.done) { lk.speechDone = false; speakAll(); } labels(); $('#vbtn').blur(); });
+$('#pbtn').addEventListener('click', () => { togglePause(); $('#pbtn').blur(); });
 $('#chide').addEventListener('click', () => setPan(false));
 $('#back').addEventListener('click', () => { back(); $('#back').blur(); });
 $('#rst').addEventListener('click', () => { try { localStorage.removeItem('eoIdx'); } catch (e) {} visited.clear(); show(0, -1); $('#rst').blur(); });
