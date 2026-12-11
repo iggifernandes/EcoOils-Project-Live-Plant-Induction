@@ -670,12 +670,12 @@ const QZ = {
 
 </script>
 <script>
-const VER = "v2.8.0";
+const VER = "v2.8.1";
 document.getElementById('ver').textContent = VER;
 const ALL = []; SLIDES.forEach((s, i) => { s.nid = i; ALL.push(s); if (QZ[i]) ALL.push(Object.assign({ k: 'quiz', nid: -1 }, QZ[i])); });
 const NOLOCK = /[?&]nolock=1/.test(location.search);
 let lang = 'en', idx = 0, audio = null, busy = false;
-try { lang = localStorage.getItem('eoLang') || 'en'; idx = Math.min(parseInt(localStorage.getItem('eoIdx') || '0', 10) || 0, ALL.length - 1); if (ALL[idx] && ALL[idx].k === 'quiz') idx--; } catch (e) {}
+try { lang = localStorage.getItem('eoLang') || 'en'; idx = Math.min(parseInt(localStorage.getItem('eoIdx') || '0', 10) || 0, ALL.length - 1); if (ALL[idx] && ALL[idx].k === 'quiz') { idx--; window.__sq = true; } } catch (e) {}
 if (lang !== 'en' && lang !== 'id') lang = 'en';
 const $ = s => document.querySelector(s);
 const stage = $('#stage');
@@ -722,7 +722,7 @@ function labels() {
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
 }
 function notesFor() { const s = ALL[idx]; return s.nid >= 0 ? NOTES[lang === 'en' ? 0 : 1][s.nid] : [L(D.ui.qnote)]; }
-function save() { try { localStorage.setItem('eoLang', lang); localStorage.setItem('eoIdx', idx); } catch (e) {} }
+function save() { try { localStorage.setItem('eoLang', lang); localStorage.setItem('eoIdx', idx); localStorage.setItem('eoMax', Math.max(parseInt(localStorage.getItem('eoMax') || '0', 10) || 0, idx)); } catch (e) {} }
 function stopSnd() { if (audio) { audio.pause(); audio = null; } }
 function toggleSnd() {
   const b = $('#snd');
@@ -734,7 +734,21 @@ window.toggleSnd = toggleSnd;
 
 
 /* ---- locking, voice, quiz ---- */
-const visited = new Set();
+const clearProg = () => { try { ['eoIdx', 'eoVis', 'eoMax'].forEach(k => localStorage.removeItem(k)); } catch (e) {} };
+class PSet extends Set {
+  add(v) { super.add(v); try { localStorage.setItem('eoVis', JSON.stringify([...this])); } catch (e) {} return this; }
+  clear() { super.clear(); try { localStorage.removeItem('eoVis'); } catch (e) {} }
+}
+const visited = new PSet();
+(function restoreProgress() { /* keep completed slides across refresh / returning later */
+  try {
+    const arr = JSON.parse(localStorage.getItem('eoVis') || '[]'), mx = parseInt(localStorage.getItem('eoMax') || '0', 10) || 0;
+    const top = Math.max(mx, idx);
+    arr.forEach(i => Set.prototype.add.call(visited, i));
+    for (let i = 0; i < top; i++) Set.prototype.add.call(visited, i);
+    if (window.__sq) Set.prototype.add.call(visited, idx);
+  } catch (e) {}
+})();
 let qs = { i: 0, ok: false, bad: [], pick: -1 };
 let voiceOn = true; try { voiceOn = localStorage.getItem('eoVoice') !== '0'; } catch (e) {}
 let lk = { done: true, t0: 0, dur: 0, speechDone: false, speechStart: 0, timer: null };
@@ -833,7 +847,7 @@ function next() {
   const s = ALL[idx];
   if (s.k === 'quiz') { if (!qs.ok) return; if (qs.i < s.qs.length - 1) { qs = { i: qs.i + 1, ok: false, bad: [], pick: -1 }; drawQ(); paintLock(); return; } }
   else if (!lk.done) return;
-  visited.add(idx); if (idx === ALL.length - 1) { idx = -1; try { localStorage.removeItem('eoIdx'); } catch (e) {} show(0, 1); } else show(idx + 1, 1); }
+  visited.add(idx); if (idx === ALL.length - 1) { idx = -1; clearProg(); show(0, 1); } else show(idx + 1, 1); }
 function back() { show(idx - 1, -1); }
 function fit() {
   const v = $('#viewport'); const w = v.clientWidth, h = v.clientHeight;
@@ -861,7 +875,7 @@ $('#spd').addEventListener('change', () => { speed = parseFloat($('#spd').value)
 $('#pbtn').addEventListener('click', () => { togglePause(); $('#pbtn').blur(); });
 $('#chide').addEventListener('click', () => setPan(false));
 $('#back').addEventListener('click', () => { back(); $('#back').blur(); });
-$('#rst').addEventListener('click', () => { try { localStorage.removeItem('eoIdx'); } catch (e) {} visited.clear(); show(0, -1); $('#rst').blur(); });
+$('#rst').addEventListener('click', () => { clearProg(); visited.clear(); show(0, -1); $('#rst').blur(); });
 $('#cbtn').addEventListener('click', () => { setPan(!pan); $('#cbtn').blur(); });
 document.addEventListener('keydown', e => { if (e.key === 'c' || e.key === 'C') setPan(!pan); });
 setPan(pan);
